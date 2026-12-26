@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pollard Rho: the tortoise and the hare</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--f:#0d3b36;--c:#f4ead2;--t:#ffb238;--l:#ff7a6b}*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--c);font:400 17px/1.55 Figtree,Arial,sans-serif}
+.w{display:grid;grid-template-columns:minmax(300px,34rem) 1fr;min-height:100vh}.i{padding:6vh 4vw}h1{font:400 clamp(3rem,6.4vw,6rem)/.95 Fraunces,Georgia,serif;margin:0 0 1.4rem}p{margin:0 0 1rem}
+b.t{color:var(--t)}b.l{color:var(--l)}label{font-weight:600;margin-right:.6rem}select,button{font:600 1rem Figtree,Arial;padding:.7rem 1.1rem;border:2px solid var(--c);background:none;color:var(--c);cursor:pointer;margin:.4rem .4rem .4rem 0}select option{color:#000}button.p{background:var(--c);color:var(--f)}button:hover{background:var(--t);border-color:var(--t);color:var(--f)}:focus-visible{outline:3px solid var(--t);outline-offset:3px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1.2rem;margin:1.6rem 0;font-variant-numeric:tabular-nums}dd{margin:0;font-weight:600}#msg{min-height:4.8rem;font-size:1.15rem;font-weight:600;border-top:1px solid #f4ead255;padding-top:1rem}
+svg{width:100%;height:100vh;position:sticky;top:0;display:block}a{color:inherit}@media(max-width:860px){.w{grid-template-columns:1fr}svg{height:80vw;position:static;order:-1}}
+</style></head><body><div class="w"><div class="i"><h1>The tortoise and the hare</h1>
+<p>We want to find <i>x</i> in g<sup>x</sup> = h (mod p). Pollard Rho jumps from one number to the next by a fixed rule. Sooner or later it repeats one and enters a ρ-shaped loop.</p>
+<p>The <b class="t">tortoise</b> takes one jump and the <b class="l">hare</b> takes two. When they meet, that collision gives the answer without storing a table.</p>
+<div><label for="p">Prime p</label><select id="p"><option>383</option><option selected>1019</option><option>2063</option><option>5087</option></select></div>
+<div><button class="p" id="go">Start</button><button id="st">One step</button><button id="nu">New problem</button></div>
+<dl><dt>Problem</dt><dd id="pr"></dd><dt>Tail and loop</dt><dd id="cb"></dd><dt>Step</dt><dd id="pa"></dd><dt>Tortoise</dt><dd id="to"></dd><dt>Hare</dt><dd id="li"></dd><dt>BSGS would store</dt><dd id="bs"></dd></dl><div id="msg" aria-live="polite"></div>
+<p><a href="index.html" lang="es">Español</a> · <a href="https://github.com/amg00005/bsgs-vs-pollard-rho">View the code</a>. Cryptography coursework by Amaia Martín Grande.</p></div><svg id="s" viewBox="0 0 800 800" role="img" aria-label="Pollard Rho path"></svg></div>
+<script>
+const $=i=>document.getElementById(i),mod=(a,n)=>((a%n)+n)%n,mul=(a,b,p)=>Number(BigInt(a)*BigInt(b)%BigInt(p)),pw=(b,e,p)=>{let r=1;for(;e;e=Math.floor(e/2)){if(e%2)r=mul(r,b,p);b=mul(b,b,p)}return r},gcd=(a,b)=>b?gcd(b,a%b):a;
+const orden=(g,p)=>{let x=g,n=1;while(x!==1){x=mul(x,g,p);n++}return n};let P,G,H,N,seq,mu,la,k,T,timer;
+function paso([x,a,b]){return x%3===1?[mul(x,H,P),a,(b+1)%N]:x%3===0?[mul(x,x,P),2*a%N,2*b%N]:[mul(x,G,P),(a+1)%N,b]}
+function resolver(s,t){const u=mod(s[1]-t[1],N),v=mod(t[2]-s[2],N);if(!v)return null;const d=gcd(v,N);if(u%d)return null;for(let x=0;x<N;x++)if(mul(v,x,N)===u&&pw(G,x,P)===H)return x;return null}
+function nuevo(){parar();P=+$("p").value;G=2;while(orden(G,P)!==P-1)G++;N=P-1;
+ for(let i=0;i<500;i++){const x=2+Math.floor(Math.random()*(N-3));H=pw(G,x,P);const a=Math.floor(Math.random()*N),b=1+Math.floor(Math.random()*(N-1));let s=[mul(pw(G,a,P),pw(H,b,P),P),a,b],vis=new Map;seq=[];while(!vis.has(s[0])){vis.set(s[0],seq.length);seq.push(s);s=paso(s)}mu=vis.get(s[0]);la=seq.length-mu;let t=seq[0],l=seq[0],n=0;do{t=paso(t);l=paso(paso(l));n++}while(t[0]!==l[0]);if(resolver(t,l)!==null&&mu>4&&la>7&&seq.length<130)break}
+ k=0;T=[seq[0],seq[0]];$("pr").textContent=`${G}ˣ = ${H} (mod ${P})`;$("cb").textContent=`${mu} and ${la} numbers`;$("bs").textContent=`${Math.ceil(Math.sqrt(N))} numbers in a table`;$("msg").textContent="Press “Start”.";dibuja();pinta()}
+const idx=i=>i<seq.length?i:mu+(i-mu)%la;
+function pos(i){const R=225,cx=490,cy=300;if(i>=mu){const a=Math.PI*.75-(i-mu)/la*2*Math.PI;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]}const u=(mu-i)/mu,x0=cx+R*Math.cos(Math.PI*.75),y0=cy+R*Math.sin(Math.PI*.75);return[x0-250*u+60*Math.sin(u*3.1),y0+285*u]}
+function dibuja(){let h="";const n=seq.length;for(let i=0;i<n;i++){const[a,b]=pos(i),[c,d]=pos(i+1<n?i+1:mu);h+=`<path d="M${a} ${b}L${c} ${d}" stroke="#f4ead2" stroke-opacity=".45" stroke-width="2"/>`}for(let i=0;i<n;i++){const[a,b]=pos(i);h+=`<circle cx="${a}" cy="${b}" r="${n>70?4:6}" fill="#f4ead2"/>`;if(n<45){const e=i>=mu?1.11:1,x=i>=mu?490+(a-490)*e:a+16,y=i>=mu?300+(b-300)*e+5:b+5;h+=`<text x="${x}" y="${y}" font-size="15" fill="#f4ead2" fill-opacity=".75" text-anchor="${i>=mu?"middle":"start"}" font-family="Figtree,Arial">${seq[i][0]}</text>`}}$("s").innerHTML=h+'<circle id="cl" r="17" fill="#ff7a6b"/><circle id="ct" r="11" fill="#ffb238"/>'}
+function pinta(){for(const[id,i]of[["ct",k],["cl",2*k]]){const[a,b]=pos(idx(i));$(id).setAttribute("cx",a);$(id).setAttribute("cy",b)}$("pa").textContent=k;$("to").textContent=T[0][0];$("li").textContent=T[1][0]}
+function avanza(){if(k&&T[0][0]===T[1][0])return parar();T=[paso(T[0]),paso(paso(T[1]))];k++;pinta();if(T[0][0]===T[1][0]){const x=resolver(...T);$("msg").textContent=`They meet at ${T[0][0]}. That collision gives x = ${x}, and ${G} to the power of ${x} is indeed ${H} (mod ${P}).`;parar()}else $("msg").textContent="Looking for the collision…"}
+function parar(){clearInterval(timer);timer=0;$("go").textContent="Start"}
+$("go").onclick=()=>{if(timer)return parar();if(k&&T[0][0]===T[1][0]){k=0;T=[seq[0],seq[0]];pinta()}timer=setInterval(avanza,260);$("go").textContent="Pause"};$("st").onclick=()=>{parar();avanza()};$("nu").onclick=$("p").onchange=nuevo;nuevo();
+</script></body></html>

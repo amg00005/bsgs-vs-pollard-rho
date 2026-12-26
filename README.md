@@ -1,3 +1,5 @@
+[English](README.en.md) · **Español**
+
 <p align="center"><img src="assets/cabecera.svg" alt="Tortuga y liebre en una curva con forma de rho" width="100%"></p>
 
 # BSGS frente a Pollard Rho

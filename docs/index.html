@@ -12,7 +12,7 @@ svg{width:100%;height:100vh;position:sticky;top:0;display:block}a{color:inherit}
 <div><label for="p">Primo p</label><select id="p"><option>383</option><option selected>1019</option><option>2063</option><option>5087</option></select></div>
 <div><button class="p" id="go">Empezar</button><button id="st">Un paso</button><button id="nu">Otro problema</button></div>
 <dl><dt>Problema</dt><dd id="pr"></dd><dt>Cola y bucle</dt><dd id="cb"></dd><dt>Paso</dt><dd id="pa"></dd><dt>Tortuga</dt><dd id="to"></dd><dt>Liebre</dt><dd id="li"></dd><dt>BSGS guardaría</dt><dd id="bs"></dd></dl><div id="msg" aria-live="polite"></div>
-<p><a href="https://github.com/amg00005/bsgs-vs-pollard-rho">Ver el código</a>. Trabajo de Criptografía de Amaia Martín Grande.</p></div><svg id="s" viewBox="0 0 800 800" role="img" aria-label="Recorrido de Pollard Rho"></svg></div>
+<p><a href="en.html" lang="en">English</a> · <a href="https://github.com/amg00005/bsgs-vs-pollard-rho">Ver el código</a>. Trabajo de Criptografía de Amaia Martín Grande.</p></div><svg id="s" viewBox="0 0 800 800" role="img" aria-label="Recorrido de Pollard Rho"></svg></div>
 <script>
 const $=i=>document.getElementById(i),mod=(a,n)=>((a%n)+n)%n,mul=(a,b,p)=>Number(BigInt(a)*BigInt(b)%BigInt(p)),pw=(b,e,p)=>{let r=1;for(;e;e=Math.floor(e/2)){if(e%2)r=mul(r,b,p);b=mul(b,b,p)}return r},gcd=(a,b)=>b?gcd(b,a%b):a;
 const orden=(g,p)=>{let x=g,n=1;while(x!==1){x=mul(x,g,p);n++}return n};let P,G,H,N,seq,mu,la,k,T,timer;
