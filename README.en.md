@@ -10,7 +10,7 @@ Two ways to solve the discrete logarithm: finding `x` in `g^x = h (mod p)`. One 
 
 **[Open the live demo](https://amg00005.github.io/bsgs-vs-pollard-rho/en.html)**
 
-[![Demo preview](assets/demo.png)](https://amg00005.github.io/bsgs-vs-pollard-rho/en.html)
+[![Demo preview](assets/demo.en.png)](https://amg00005.github.io/bsgs-vs-pollard-rho/en.html)
 
 ## The algorithms
 
